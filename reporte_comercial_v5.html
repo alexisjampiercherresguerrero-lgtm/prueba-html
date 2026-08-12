@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Gestión Comercial — Semana 31</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js"
+          integrity="sha384-iU8HYtnGQ8Cy4zl7gbNMOhsDTTKX02BTXptVP/vqAWIaTfM7isw76iyZCsjL2eVi"
+          crossorigin="anonymous"></script>
+  <style>
+    /* ── TOKEN SYSTEM ───────────────────────────────────────── */
+    :root {
+      --g900: #0f3a1d;
+      --g800: #1a5228;
+      --g700: #1e6b32;
+      --g600: #2a8040;
+      --g400: #4caf70;
+      --g200: #c0deca;
+      --g100: #deeee5;
+      --g50:  #f0f7f3;
+
+      --bg:       #edf1ee;
+      --surface:  #ffffff;
+      --surf-alt: #f7faf8;
+
+      --text-1: #111c14;
+      --text-2: #3a5040;
+      --text-3: #6a7d6e;
+      --text-4: #9aaa9e;
+
+      --border:   #cfddd4;
+      --border-s: #b0c8b8;
+
+      --ok:      #15803d;
+      --ok-bg:   #dcfce7;
+      --warn:    #b45309;
+      --warn-bg: #fef3c7;
+      --bad:     #b91c1c;
+      --bad-bg:  #fee2e2;
+
+      --radius: 3px;
+      --shadow: 0 1px 6px rgba(0,0,0,.09), 0 1px 2px rgba(0,0,0,.06);
+    }
+
+    /* ── RESET ──────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+      background: var(--bg);
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      color: var(--text-1);
+    }
+
+    /* ── SLIDE WRAPPER ──────────────────────────────────────── */
+    .slide-group {
+      width: 1160px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .slide-tab {
+      align-self: flex-start;
+      background: var(--g800);
+      color: #a8dbb8;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: .6px;
+      text-transform: uppercase;
+      padding: 5px 14px 5px 14px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .slide {
+      width: 1160px;
+      background: var(--surface);
+      border-radius: 0 var(--radius) var(--radius) var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ─────────────────────────────────────────────── */
+    .hdr {
+      background: linear-gradient(100deg, var(--g900) 0%, var(--g800) 55%, var(--g700) 100%);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--g600);
+    }
+    .hdr-left { display: flex; flex-direction: column; gap: 3px; }
+    .hdr .t1  { color: #fff; font-size: 15px; font-weight: 700; letter-spacing: .3px; }
+    .hdr .t2  { color: #9dd4ad; font-size: 11px; }
+    .hdr .meta { display: flex; align-items: center; }
+    .badge {
+      display: inline-block;
+      background: #f0c040;
+      color: #1a2535;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      letter-spacing: .4px;
+    }
+
+    /* ── BODY ────────────────────────────────────────────────── */
+    .body { flex: 1; padding: 14px 18px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* ── SECTION LABEL ──────────────────────────────────────── */
+    .sec {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .7px;
+      color: var(--g800);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec::after { content: ''; flex: 1; height: 1px; background: var(--g200); }
+
+    /* ── KPI CARDS ──────────────────────────────────────────── */
+    .kpis-row { display: grid; gap: 8px; }
+    .kpis-5  { grid-template-columns: repeat(5, 1fr); }
+    .kpis-4  { grid-template-columns: repeat(4, 1fr); }
+
+    .kcard {
+      background: var(--surf-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .kcard.hi {
+      background: #f0f9f3;
+      border-color: var(--g200);
+    }
+    .kc-title {
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kc-metal {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      align-items: start;
+      gap: 3px;
+    }
+    .kc-lbl {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--text-3);
+      padding-top: 3px;
+    }
+    .kc-val {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--g800);
+      line-height: 1;
+      letter-spacing: -.5px;
+    }
+    .kc-val .u { font-size: 10px; font-weight: 400; color: var(--text-3); margin-left: 1px; }
+    .kc-pcts {
+      display: flex;
+      gap: 5px;
+      margin-top: 3px;
+    }
+    .kc-pct {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .ok   { color: var(--ok);   background: var(--ok-bg); }
+    .warn { color: var(--warn); background: var(--warn-bg); }
+    .bad  { color: var(--bad);  background: var(--bad-bg); }
+
+    /* ── CHART GRID ─────────────────────────────────────────── */
+    .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+    .card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      background: var(--surf-alt);
+    }
+    .card.ac { border-color: var(--g200); }
+
+    .ct {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-1);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .cn { font-size: 8.5px; color: var(--text-4); font-weight: 400; }
+
+    .cw  { position: relative; height: 200px; }
+    .cw3 { position: relative; height: 185px; }
+
+    /* ── LEGEND ─────────────────────────────────────────────── */
+    .leg {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .li   { display: flex; align-items: center; gap: 4px; font-size: 9px; color: var(--text-3); }
+    .lb   { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .ll   { width: 18px; height: 2px; border-radius: 1px; flex-shrink: 0; }
+    .ld   { width: 18px; height: 0; border-top: 2px dashed; flex-shrink: 0; }
+
+    /* ── INCIDENT NOTE ──────────────────────────────────────── */
+    .inc-note {
+      font-size: 9px;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 4px;
+      padding: 5px 10px;
+      margin-top: 6px;
+      line-height: 1.5;
+    }
+
+    /* ── BALANCE ROW ────────────────────────────────────────── */
+    .bal-row { display: flex; gap: 8px; }
+    .bal {
+      flex: 1;
+      border-radius: 5px;
+      padding: 7px 11px;
+      font-size: 10px;
+      line-height: 1.6;
+    }
+    .bal-ok { background: var(--ok-bg);   border-left: 3px solid var(--ok); }
+    .bal-wn { background: var(--warn-bg); border-left: 3px solid var(--warn); }
+
+    /* ── TABLE ──────────────────────────────────────────────── */
+    .tbl { width: 100%; border-collapse: collapse; font-size: 9.5px; }
+    .tbl th {
+      background: var(--g800);
+      color: #fff;
+      padding: 5px 5px;
+      text-align: center;
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 9px;
+    }
+    .tbl th.per { background: var(--g700); font-size: 8.5px; }
+    .tbl td {
+      padding: 3px 5px;
+      text-align: right;
+      border-bottom: 1px solid #f0f4f0;
+      white-space: nowrap;
+      font-size: 9.5px;
+    }
+    .tbl td.L {
+      text-align: left;
+      font-weight: 500;
+      padding-left: 10px;
+      color: var(--text-1);
+    }
+    .tbl td.u   { text-align: center; color: var(--text-4); font-size: 8.5px; }
+    .tbl tr.cat td {
+      background: var(--g50);
+      font-weight: 700;
+      color: var(--text-1);
+      font-size: 9.5px;
+      padding: 4px 7px;
+      text-align: center;
+    }
+    .tbl tr.desc td { background: #fffde7; }
+    .num { font-family: 'Cascadia Code', 'Consolas', 'Courier New', monospace; }
+    /* Separador entre grupos de periodo */
+    .tbl td.grp-sep, .tbl th.grp-sep { border-left: 2px solid var(--g600) !important; }
+    /* Fondos alternados por grupo */
+    .tbl th.g-w, .tbl td.g-w { background-color: #f7faf8; }
+    .tbl th.g-m, .tbl td.g-m { background-color: #edf5f0; }
+    .tbl th.g-f, .tbl td.g-f { background-color: #f7faf8; }
+    .tbl th.g-y, .tbl td.g-y { background-color: #e6f0ea; }
+    /* Overrides para filas especiales */
+    .tbl tr.cat td.g-w, .tbl tr.cat td.g-m,
+    .tbl tr.cat td.g-f, .tbl tr.cat td.g-y { background-color: inherit; }
+    .tbl tr.desc td.g-m { background-color: #f5f0d8; }
+    .tbl tr.desc td.g-y { background-color: #f0edcc; }
+
+    /* ── BITÁCORA ────────────────────────────────────────────── */
+    .btbl { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+    .btbl th {
+      background: var(--g800);
+      color: #fff;
+      padding: 6px 10px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 10px;
+    }
+    .btbl td {
+      padding: 6px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      line-height: 1.5;
+    }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      border: 1px solid currentColor;
+    }
+    .t-dem { color: var(--warn); }
+    .t-ok  { color: var(--ok); }
+
+    /* ── STATUS BOXES ────────────────────────────────────────── */
+    .stb {
+      border-radius: 2px;
+      padding: 6px 11px;
+      font-size: 10px;
+      line-height: 1.6;
+      background: var(--surf-alt);
+      display: flex;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .s-ok { border-left: 3px solid var(--ok); }
+    .s-in { border-left: 3px solid var(--warn); }
+    .stb-lbl {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      white-space: nowrap;
+      min-width: 72px;
+    }
+    .s-ok .stb-lbl { color: var(--ok); }
+    .s-in .stb-lbl { color: var(--warn); }
+
+    /* ── HUMIDITY MINI-STATS ─────────────────────────────────── */
+    .hum-stat {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .hum-stat-item {
+      border-radius: 2px;
+      text-align: center;
+      padding: 5px 4px;
+      background: var(--surf-alt);
+      border: 1px solid var(--border);
+    }
+    .hum-stat-item .lbl { font-size: 8px; color: var(--text-3); margin-bottom: 2px; }
+    .hum-stat-item .val { font-size: 14px; font-weight: 700; color: var(--text-1); }
+    .hum-note {
+      font-size: 9px;
+      color: var(--text-3);
+      font-style: italic;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 1 — DESPACHO (CARGA)
+══════════════════════════════════════════════════════════════ -->
+<div class="slide-group">
+  <div class="slide-tab">Despacho · Carga</div>
+  <div class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="t1">GESTIÓN COMERCIAL — DESPACHO (CARGA)</div>
+        <div class="t2">Semana 31 &nbsp;·&nbsp; 27 Jul – 02 Ago 2026</div>
+      </div>
+      <div class="meta">
+        <svg xmlns="http://www.w3.org/2000/svg" width="148" height="44" viewBox="0 0 148 44">
+          <!-- Logo mark: green square with CH letterform -->
+          <rect x="0" y="2" width="40" height="40" rx="4" fill="#ffffff" opacity="0.15"/>
+          <rect x="2" y="4" width="36" height="36" rx="3" fill="#ffffff" opacity="0.12"/>
+          <!-- CH mark simplified -->
+          <rect x="5" y="7" width="30" height="30" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/>
+          <!-- C shape -->
+          <path d="M10 14 Q10 9 15 9 H24 V13 H15 Q14 13 14 14 V30 Q14 31 15 31 H24 V35 H15 Q10 35 10 30 Z" fill="#ffffff"/>
+          <!-- H shape -->
+          <path d="M20 9 H24 V35 H20 V24 H30 V35 H34 V9 H30 V20 H20 Z" fill="#ffffff"/>
+          <!-- Company name -->
+          <text x="47" y="18" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Catalina</text>
+          <text x="47" y="32" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Huanca</text>
+          <text x="47" y="43" font-family="'Segoe UI',Arial,sans-serif" font-size="7.5" font-weight="400" fill="#a8dbb8" letter-spacing="1.2">SOCIEDAD MINERA</text>
+        </svg>
+      </div>
+    </div>
+    <div class="body">
+
+      <div class="sec">Indicadores de Carga — Semana 31</div>
+      <div class="kpis-row kpis-4">
+
+        <div class="kcard hi">
+          <div class="kc-title">Carga — Semanal</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">2,058 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 104%</span>
+                <span class="kc-pct bad">Prog 81%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">67 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct bad">Bud 54%</span>
+                <span class="kc-pct bad">Prog 51%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard">
+          <div class="kc-title">Carga — MTD (Ago)</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">530 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct warn">Bud 93%</span>
+                <span class="kc-pct bad">Prog 73%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">0 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct bad">Bud 0%</span>
+                <span class="kc-pct bad">Prog —</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard">
+          <div class="kc-title">Carga — Forecast Mes</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">10,358 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 118%</span>
+                <span class="kc-pct warn">Prog 94%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">763 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 139%</span>
+                <span class="kc-pct warn">Prog 97%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard hi">
+          <div class="kc-title">Carga — YTD</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">54,504 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 110%</span>
+                <span class="kc-pct bad">Prog 89%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">3,969 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 124%</span>
+                <span class="kc-pct warn">Prog 92%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+      </div><!-- /kpis-row slide 1 -->
+
+      <div class="sec">Tendencia Diaria de Carga — 27 Jul al 02 Ago</div>
+      <div class="g2">
+        <div class="card">
+          <div class="ct">
+            Concentrado Cargado — Zn (tms/día)
+            <span class="cn">barras: diario · línea: acum. semana</span>
+          </div>
+          <div class="cw"><canvas id="cZn"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#2980b9"></div>Real diario</div>
+            <div class="li"><div class="lb" style="background:#bdc3c7"></div>Budget/día</div>
+            <div class="li"><div class="ll" style="background:#27ae60"></div>Acum. Real</div>
+            <div class="li"><div class="ld" style="border-color:#e74c3c"></div>Acum. Budget</div>
+          </div>
+          <div class="inc-note">⚠ Vie 31/Jul: 3 camiones cargados (vs 11 prog.) · Sáb 01/Ago: 6 camiones cargados (vs 11 prog.) — demoras en depósito por cierre de mes</div>
+        </div>
+        <div class="card">
+          <div class="ct">
+            Concentrado Cargado — Pb (tms/día)
+            <span class="cn">barras: diario · línea: acum. semana</span>
+          </div>
+          <div class="cw"><canvas id="cPb"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#8e44ad"></div>Real (solo Mar 28/Jul con carga)</div>
+            <div class="li"><div class="lb" style="background:#bdc3c7"></div>Budget/día</div>
+            <div class="li"><div class="ll" style="background:#8e44ad"></div>Acum. Real</div>
+            <div class="li"><div class="ld" style="border-color:#e74c3c"></div>Acum. Budget</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 2 — DESCARGA (ENTREGA)
+══════════════════════════════════════════════════════════════ -->
+<div class="slide-group">
+  <div class="slide-tab">Descarga · Entrega</div>
+  <div class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="t1">GESTIÓN COMERCIAL — DESCARGA / ENTREGA</div>
+        <div class="t2">Semana 31 &nbsp;·&nbsp; 27 Jul – 02 Ago 2026</div>
+      </div>
+      <div class="meta">
+        <svg xmlns="http://www.w3.org/2000/svg" width="148" height="44" viewBox="0 0 148 44">
+          <!-- Logo mark: green square with CH letterform -->
+          <rect x="0" y="2" width="40" height="40" rx="4" fill="#ffffff" opacity="0.15"/>
+          <rect x="2" y="4" width="36" height="36" rx="3" fill="#ffffff" opacity="0.12"/>
+          <!-- CH mark simplified -->
+          <rect x="5" y="7" width="30" height="30" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/>
+          <!-- C shape -->
+          <path d="M10 14 Q10 9 15 9 H24 V13 H15 Q14 13 14 14 V30 Q14 31 15 31 H24 V35 H15 Q10 35 10 30 Z" fill="#ffffff"/>
+          <!-- H shape -->
+          <path d="M20 9 H24 V35 H20 V24 H30 V35 H34 V9 H30 V20 H20 Z" fill="#ffffff"/>
+          <!-- Company name -->
+          <text x="47" y="18" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Catalina</text>
+          <text x="47" y="32" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Huanca</text>
+          <text x="47" y="43" font-family="'Segoe UI',Arial,sans-serif" font-size="7.5" font-weight="400" fill="#a8dbb8" letter-spacing="1.2">SOCIEDAD MINERA</text>
+        </svg>
+      </div>
+    </div>
+    <div class="body">
+
+      <div class="sec">Indicadores de Entrega — Semana 31</div>
+      <div class="kpis-row kpis-4">
+
+        <div class="kcard hi">
+          <div class="kc-title">Entrega — Semanal</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">2,169 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 109%</span>
+                <span class="kc-pct warn">Prog 93%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">161 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 130%</span>
+                <span class="kc-pct ok">Prog 131%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard">
+          <div class="kc-title">Entrega — MTD (Ago)</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">608 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 107%</span>
+                <span class="kc-pct warn">Prog 95%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">0 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct bad">Bud 0%</span>
+                <span class="kc-pct bad">Prog —</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard">
+          <div class="kc-title">Entrega — Forecast Mes</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">10,528 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 120%</span>
+                <span class="kc-pct ok">Prog 104%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">756 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 138%</span>
+                <span class="kc-pct ok">Prog 103%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kcard hi">
+          <div class="kc-title">Entrega — YTD</div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Zn</span>
+            <div>
+              <div class="kc-val">55,596 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 112%</span>
+                <span class="kc-pct warn">Prog 93%</span>
+              </div>
+            </div>
+          </div>
+          <div class="kc-metal">
+            <span class="kc-lbl">Pb</span>
+            <div>
+              <div class="kc-val">3,932 <span class="u">tms</span></div>
+              <div class="kc-pcts">
+                <span class="kc-pct ok">Bud 122%</span>
+                <span class="kc-pct bad">Prog 86%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        </div>
+
+      </div><!-- /kpis-row slide 2 -->
+
+      <div class="sec">Tendencia Diaria de Entrega + Balance vs Carga</div>
+      <div class="g3">
+        <div class="card ac">
+          <div class="ct">Entrega Zn (tms/día)<span class="cn">barras: diario · línea: acum.</span></div>
+          <div class="cw3"><canvas id="eZn"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#1b7a35"></div>Real</div>
+            <div class="li"><div class="lb" style="background:#bdc3c7"></div>Budget/día</div>
+            <div class="li"><div class="ll" style="background:#1b7a35"></div>Acum. Real</div>
+            <div class="li"><div class="ld" style="border-color:#e74c3c"></div>Acum. Budget</div>
+          </div>
+        </div>
+        <div class="card ac">
+          <div class="ct">Entrega Pb (tms/día)<span class="cn">barras: diario · línea: acum.</span></div>
+          <div class="cw3"><canvas id="ePb"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#6c3483"></div>Real</div>
+            <div class="li"><div class="lb" style="background:#bdc3c7"></div>Budget/día</div>
+            <div class="li"><div class="ll" style="background:#6c3483"></div>Acum. Real</div>
+            <div class="li"><div class="ld" style="border-color:#e74c3c"></div>Acum. Budget</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Balance Carga vs Entrega Zn + Stock Planta<span class="cn">barras: diario · línea: stock</span></div>
+          <div class="cw3"><canvas id="eBal"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#2980b9"></div>Carga diaria</div>
+            <div class="li"><div class="lb" style="background:#1b7a35"></div>Entrega diaria</div>
+            <div class="li"><div class="ll" style="background:#e67e22"></div>Stock planta</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bal-row">
+        <div class="bal bal-ok"><strong>Zn:</strong> Cargado 2,058 tms · Entregado 2,169 tms</div>
+        <div class="bal bal-ok"><strong>Pb:</strong> Cargado 67 tms · Entregado 161 tms</div>
+        <div class="bal bal-wn"><strong>Stock Zn fin semana:</strong> 887 dmt vs Budget 714 dmt (+173 dmt). Monitorear acumulación.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 3 — HUMEDAD · TABLA · BITÁCORA
+══════════════════════════════════════════════════════════════ -->
+<div class="slide-group">
+  <div class="slide-tab">Humedad · Status · Bitácora</div>
+  <div class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="t1">GESTIÓN COMERCIAL — HUMEDAD · BITÁCORA</div>
+        <div class="t2">Semana 31 &nbsp;·&nbsp; 27 Jul – 02 Ago 2026</div>
+      </div>
+      <div class="meta">
+        <svg xmlns="http://www.w3.org/2000/svg" width="148" height="44" viewBox="0 0 148 44">
+          <!-- Logo mark: green square with CH letterform -->
+          <rect x="0" y="2" width="40" height="40" rx="4" fill="#ffffff" opacity="0.15"/>
+          <rect x="2" y="4" width="36" height="36" rx="3" fill="#ffffff" opacity="0.12"/>
+          <!-- CH mark simplified -->
+          <rect x="5" y="7" width="30" height="30" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/>
+          <!-- C shape -->
+          <path d="M10 14 Q10 9 15 9 H24 V13 H15 Q14 13 14 14 V30 Q14 31 15 31 H24 V35 H15 Q10 35 10 30 Z" fill="#ffffff"/>
+          <!-- H shape -->
+          <path d="M20 9 H24 V35 H20 V24 H30 V35 H34 V9 H30 V20 H20 Z" fill="#ffffff"/>
+          <!-- Company name -->
+          <text x="47" y="18" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Catalina</text>
+          <text x="47" y="32" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Huanca</text>
+          <text x="47" y="43" font-family="'Segoe UI',Arial,sans-serif" font-size="7.5" font-weight="400" fill="#a8dbb8" letter-spacing="1.2">SOCIEDAD MINERA</text>
+        </svg>
+      </div>
+    </div>
+    <div class="body">
+
+      <!-- HUMEDAD — dos gráficas lado a lado, ancho completo -->
+      <div class="sec">Humedad: Salida Planta vs. Llegada Depósito</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <!-- Zn -->
+        <div class="card">
+          <div class="ct">Humedad Zn (%)<span class="cn">Prog 7.5% · Budget 6.5%</span></div>
+          <div style="position:relative;height:148px"><canvas id="cHum"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#2980b9"></div>Salida planta</div>
+            <div class="li"><div class="ll" style="background:#e67e22"></div>Llegada depósito</div>
+            <div class="li"><div class="ll" style="background:#f39c12"></div>Prog 7.5%</div>
+            <div class="li"><div class="ld" style="border-color:#c0392b"></div>Bud 6.5%</div>
+          </div>
+        </div>
+        <!-- Pb -->
+        <div class="card">
+          <div class="ct">Humedad Pb (%)<span class="cn">Solo días con despacho · Prog 7.5% · Budget 6.5%</span></div>
+          <div style="position:relative;height:148px"><canvas id="cHumPb"></canvas></div>
+          <div class="leg">
+            <div class="li"><div class="lb" style="background:#6c3483"></div>Llegada depósito Pb</div>
+            <div class="li"><div class="ll" style="background:#f39c12"></div>Prog 7.5%</div>
+            <div class="li"><div class="ld" style="border-color:#c0392b"></div>Bud 6.5%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUMEDAD MINI-STATS -->
+      <div style="display:flex;gap:4px;margin-bottom:4px;align-items:stretch">
+        <!-- Zn group -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:4px;flex:4">
+          <div class="hum-stat-item" style="border-left:2px solid #2980b9">
+            <div class="lbl">Zn · Prom planta</div><div class="val">7.16%</div>
+          </div>
+          <div class="hum-stat-item" style="border-left:2px solid #e67e22">
+            <div class="lbl">Zn · Prom depósito</div><div class="val">7.30%</div>
+          </div>
+          <div class="hum-stat-item"><div class="lbl">Zn · Programa</div><div class="val">7.50%</div></div>
+          <div class="hum-stat-item"><div class="lbl">Zn · Budget</div><div class="val">6.50%</div></div>
+        </div>
+        <!-- Separator -->
+        <div style="width:2px;background:var(--border-s);border-radius:1px;flex-shrink:0"></div>
+        <!-- Pb group -->
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;flex:3">
+          <div class="hum-stat-item" style="border-left:2px solid #6c3483">
+            <div class="lbl">Pb · Prom depósito</div><div class="val">7.91%</div>
+          </div>
+          <div class="hum-stat-item"><div class="lbl">Pb · Programa</div><div class="val">7.50%</div></div>
+          <div class="hum-stat-item"><div class="lbl">Pb · Budget</div><div class="val">6.50%</div></div>
+        </div>
+      </div>
+      <div class="hum-note" style="margin-bottom:10px">* A partir del 31/Jul: valores de depósito Zn estimados (laboratorio pendiente)</div>
+
+      <!-- STATUS SEMANAL -->
+      <div class="sec">Status Semanal</div>
+      <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:10px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px">
+          <div class="stb s-ok"><span class="stb-lbl">Carga</span> 64 cam. 27jul–2ago (92% bud, 79% prog). 1 unid. menos por falla mecánica el 02/ago.</div>
+          <div class="stb s-ok"><span class="stb-lbl">Descarga</span> 72 de 69 presupuestados (104% bud, 90% prog). 4 rezagadas descargadas en semana.</div>
+          <div class="stb s-ok"><span class="stb-lbl">Tránsito</span> 16 camiones cargados al cierre. Sin rezagadas.</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+          <div class="stb s-ok"><span class="stb-lbl">Entrega sem.</span> 110% vs. budget · 95% vs. plan.</div>
+          <div class="stb s-ok"><span class="stb-lbl">Entrega mes</span> 7% vs. budget · 6% vs. plan. Vol. comprometido: 11,470 tms (Avance 5%).</div>
+        </div>
+        <div class="stb s-in"><span class="stb-lbl">Incidente 30-31/Jul</span> Congestión en depósito por cierre de mes. Vie 31/Jul: 3 cam. cargados vs 11 prog. · Sáb 01/Ago: 6 cam. cargados vs 11 prog. Déficit total: 422.5 TMS. Normalizado desde 01/Ago.</div>
+      </div>
+
+      <!-- BITÁCORA — ancho completo inferior -->
+      <div class="sec">Bitácora de Incidentes — Semana 31</div>
+      <table class="btbl">
+        <thead>
+          <tr>
+            <th>Fecha</th><th>Tipo</th><th>Descripción</th>
+            <th style="text-align:center">Unidades</th>
+            <th style="text-align:right">Déficit (TMS)</th>
+            <th>Causa Raíz</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>30/07</strong></td>
+            <td><span class="tag t-dem">Demora depósito</span></td>
+            <td>8 unidades pernoctaron sin cargar. Solo 3 subieron a cargar.</td>
+            <td style="text-align:center;font-weight:700">8</td>
+            <td style="text-align:right;font-weight:700;color:var(--bad)">260.0 TMS</td>
+            <td>Congestión por alta afluencia de unidades en depósito (cierre de mes)</td>
+          </tr>
+          <tr>
+            <td><strong>31/07</strong></td>
+            <td><span class="tag t-dem">Demora depósito</span></td>
+            <td>3 camiones cargados (vs 11 prog.). 5 pernoctaron; 6 subieron a cargar. Mejora respecto al 30/Jul.</td>
+            <td style="text-align:center;font-weight:700">5</td>
+            <td style="text-align:right;font-weight:700;color:var(--bad)">162.5 TMS</td>
+            <td>Continuación de congestión fin de mes. Normalizado desde el 01/Ago.</td>
+          </tr>
+          <tr>
+            <td colspan="4" style="text-align:right;font-weight:700;color:var(--bad)">TOTAL DÉFICIT:</td>
+            <td style="text-align:right;font-weight:700;font-size:13px;color:var(--bad)">422.5 TMS</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════════════
+     SLIDE 4 — TABLA RESUMEN
+══════════════════════════════════════════════════════════════ -->
+<div class="slide-group">
+  <div class="slide-tab">Tabla Resumen</div>
+  <div class="slide">
+    <div class="hdr">
+      <div class="hdr-left">
+        <div class="t1">GESTIÓN COMERCIAL — TABLA RESUMEN</div>
+        <div class="t2">Semana 31 &nbsp;·&nbsp; 27 Jul – 02 Ago 2026</div>
+      </div>
+      <div class="meta">
+        <svg xmlns="http://www.w3.org/2000/svg" width="148" height="44" viewBox="0 0 148 44">
+          <!-- Logo mark: green square with CH letterform -->
+          <rect x="0" y="2" width="40" height="40" rx="4" fill="#ffffff" opacity="0.15"/>
+          <rect x="2" y="4" width="36" height="36" rx="3" fill="#ffffff" opacity="0.12"/>
+          <!-- CH mark simplified -->
+          <rect x="5" y="7" width="30" height="30" rx="3" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.4"/>
+          <!-- C shape -->
+          <path d="M10 14 Q10 9 15 9 H24 V13 H15 Q14 13 14 14 V30 Q14 31 15 31 H24 V35 H15 Q10 35 10 30 Z" fill="#ffffff"/>
+          <!-- H shape -->
+          <path d="M20 9 H24 V35 H20 V24 H30 V35 H34 V9 H30 V20 H20 Z" fill="#ffffff"/>
+          <!-- Company name -->
+          <text x="47" y="18" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Catalina</text>
+          <text x="47" y="32" font-family="'Segoe UI',Arial,sans-serif" font-size="13" font-weight="700" fill="#ffffff" letter-spacing="-0.2">Huanca</text>
+          <text x="47" y="43" font-family="'Segoe UI',Arial,sans-serif" font-size="7.5" font-weight="400" fill="#a8dbb8" letter-spacing="1.2">SOCIEDAD MINERA</text>
+        </svg>
+      </div>
+    </div>
+    <div class="body">
+      <div class="sec">Tabla Resumen — Datos al 02/08/2026</div>
+      <table class="tbl" style="margin-top:4px">
+        <thead>
+          <tr>
+            <th rowspan="2" style="text-align:left;padding-left:8px;font-size:9px;min-width:115px">DESCRIPCIÓN</th>
+            <th rowspan="2" style="font-size:8px;width:34px">Unid.</th>
+            <th colspan="5" class="per grp-sep g-w">Weekly</th>
+            <th colspan="5" class="per grp-sep g-m">MTD</th>
+            <th colspan="5" class="per grp-sep g-f">Forecast month</th>
+            <th colspan="5" class="per grp-sep g-y">YTD</th>
+          </tr>
+          <tr id="subHdr"></tr>
+        </thead>
+        <tbody id="tblBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATOS REALES ──────────────────────────────────────────────────────────
+const dias = ['Lun 27/07','Mar 28/07','Mié 29/07','Jue 30/07','Vie 31/07','Sáb 01/08','Dom 02/08'];
+
+const znCarg = [364.2, 199.1, 500.0, 364.9,  99.9, 197.8, 332.1];
+const pbCarg = [0,      67.1,   0,     0,      0,    0,     0   ];
+const znEntr = [360.6, 361.6, 358.5, 224.0, 256.0, 384.0, 224.0];
+const pbEntr = [97.8,    0,     0,    63.0,   0,     0,     0   ];
+const stockZn= [475.9, 610.0, 465.0, 465.0, 702.7, 846.0, 886.6];
+
+const humZnPlanta   = [7.276, 7.173, 6.919, 7.031, 6.953, 7.370, 7.420];
+const humZnDepReal  = [7.709, 7.499, 7.084, 7.129, null,  null,  null ];
+const humZnDepEst   = [null,  null,  null,  7.129, 7.445, 7.445, 7.445];
+const humPbDep      = [8.56,  null,  null,  7.255, null,  null,  null ];
+
+// ── CHART FACTORY ────────────────────────────────────────────────────────
+const GC = '#edf2ee';
+const cum  = a => a.map((_,i) => +a.slice(0,i+1).reduce((x,y)=>x+y,0).toFixed(1));
+const budL = (d,n) => Array.from({length:n},(_,i)=>+((i+1)*d).toFixed(1));
+
+const FONT = { size: 10 };
+const FONT_SM = { size: 9 };
+
+function makeCombo(id, barData, barColors, budDay, lineReal, lineBudg, lineColor) {
+  new Chart(document.getElementById(id), {
+    type: 'bar',
+    data: { labels: dias, datasets: [
+      { label:'Budget/día', type:'bar', data:Array(7).fill(budDay),
+        backgroundColor:'rgba(189,195,199,.35)', yAxisID:'y', order:4 },
+      { label:'Real', type:'bar', data:barData,
+        backgroundColor:barColors, yAxisID:'y', order:3 },
+      { label:'Acum. Budget', type:'line', data:lineBudg,
+        borderColor:'#e74c3c', borderDash:[4,3], borderWidth:1.5,
+        pointRadius:0, yAxisID:'y1', order:1, fill:false, backgroundColor:'transparent' },
+      { label:'Acum. Real', type:'line', data:lineReal,
+        borderColor:lineColor, borderWidth:2, pointRadius:3,
+        pointBackgroundColor:lineColor, yAxisID:'y1', order:0,
+        fill:false, backgroundColor:'transparent' },
+    ]},
+    options: {
+      responsive:true, maintainAspectRatio:false,
+      plugins: {
+        legend: { display:false },
+        tooltip: { mode:'index', intersect:false,
+          callbacks: { label: c => ` ${c.dataset.label}: ${Number(c.raw||0).toLocaleString('es-PE',{maximumFractionDigits:1})}` }}
+      },
+      scales: {
+        x: { ticks:{ font:FONT_SM, maxRotation:35 }, grid:{ display:false }},
+        y: { position:'left',
+             title:{ display:true, text:'tms/día', font:FONT_SM },
+             ticks:{ font:FONT_SM }, grid:{ color:GC }},
+        y1:{ position:'right',
+             title:{ display:true, text:'Acum. sem. (tms)', font:FONT_SM },
+             ticks:{ font:FONT_SM }, grid:{ drawOnChartArea:false }}
+      }
+    }
+  });
+}
+
+// Slide 1
+const colZn = Array(7).fill('rgba(41,128,185,.80)');
+makeCombo('cZn', znCarg, colZn, 284, cum(znCarg), budL(284,7), '#27ae60');
+makeCombo('cPb', pbCarg, Array(7).fill('rgba(142,68,173,.80)'), 17.7, cum(pbCarg), budL(17.7,7), '#8e44ad');
+
+// Slide 2
+const colEZ = znEntr.map((_,i) => (i===3||i===6) ? 'rgba(41,128,185,.55)' : 'rgba(27,122,53,.85)');
+makeCombo('eZn', znEntr, colEZ, 284, cum(znEntr), budL(284,7), '#1b7a35');
+makeCombo('ePb', pbEntr, Array(7).fill('rgba(108,52,131,.80)'), 17.7, cum(pbEntr), budL(17.7,7), '#6c3483');
+
+new Chart(document.getElementById('eBal'), {
+  type:'bar',
+  data:{ labels:dias, datasets:[
+    { label:'Carga',  type:'bar',  data:znCarg, backgroundColor:'rgba(41,128,185,.62)', yAxisID:'y', order:3 },
+    { label:'Entrega',type:'bar',  data:znEntr, backgroundColor:'rgba(27,122,53,.62)',  yAxisID:'y', order:2 },
+    { label:'Stock planta', type:'line', data:stockZn, borderColor:'#e67e22', borderWidth:2,
+      pointRadius:3, pointBackgroundColor:'#e67e22', yAxisID:'y1', order:0,
+      fill:false, backgroundColor:'transparent' },
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false}, tooltip:{mode:'index',intersect:false} },
+    scales:{
+      x:{ ticks:{font:FONT_SM,maxRotation:35}, grid:{display:false} },
+      y:{ position:'left',  title:{display:true,text:'tms/día',  font:FONT_SM}, ticks:{font:FONT_SM}, grid:{color:GC} },
+      y1:{position:'right', title:{display:true,text:'Stock (dmt)',font:FONT_SM}, ticks:{font:FONT_SM}, grid:{drawOnChartArea:false} }
+    }
+  }
+});
+
+// Slide 3 — Humedad (simplificado: solo Zn planta, Zn depósito real, y líneas de referencia)
+new Chart(document.getElementById('cHum'), {
+  type:'bar',
+  data:{ labels:dias, datasets:[
+    { label:'Zn salida planta',  type:'bar',  data:humZnPlanta, backgroundColor:'rgba(41,128,185,.65)', yAxisID:'y' },
+    { label:'Zn depósito real',  type:'line', data:humZnDepReal, borderColor:'#e67e22', borderWidth:2,
+      pointRadius:4, pointBackgroundColor:'#e67e22', yAxisID:'y', fill:false, backgroundColor:'transparent',
+      spanGaps:false },
+    { label:'Prog 7.5%', type:'line', data:Array(7).fill(7.5), borderColor:'#f39c12',
+      borderWidth:1.5, borderDash:[3,3], pointRadius:0, yAxisID:'y', fill:false, backgroundColor:'transparent' },
+    { label:'Budget 6.5%', type:'line', data:Array(7).fill(6.5), borderColor:'#c0392b',
+      borderWidth:1.5, borderDash:[5,3], pointRadius:0, yAxisID:'y', fill:false, backgroundColor:'transparent' },
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      tooltip:{ mode:'index', intersect:false,
+        callbacks:{ label: c => c.raw!=null ? ` ${c.dataset.label}: ${Number(c.raw).toFixed(2)}%` : null }}},
+    scales:{
+      x:{ ticks:{font:FONT_SM,maxRotation:35}, grid:{display:false} },
+      y:{ min:5.5, max:9.5, title:{display:true,text:'%',font:FONT_SM},
+          ticks:{font:FONT_SM,callback:v=>v+'%'}, grid:{color:GC} }
+    }
+  }
+});
+
+// Slide 3 — Humedad Pb
+new Chart(document.getElementById('cHumPb'), {
+  type:'bar',
+  data:{ labels:dias, datasets:[
+    { label:'Pb llegada depósito', type:'bar', data:humPbDep,
+      backgroundColor:'rgba(108,52,131,.70)', yAxisID:'y' },
+    { label:'Prog 7.5%', type:'line', data:Array(7).fill(7.5), borderColor:'#f39c12',
+      borderWidth:1.5, borderDash:[3,3], pointRadius:0, yAxisID:'y', fill:false, backgroundColor:'transparent' },
+    { label:'Budget 6.5%', type:'line', data:Array(7).fill(6.5), borderColor:'#c0392b',
+      borderWidth:1.5, borderDash:[5,3], pointRadius:0, yAxisID:'y', fill:false, backgroundColor:'transparent' },
+  ]},
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false},
+      tooltip:{ mode:'index', intersect:false,
+        callbacks:{ label: c => c.raw!=null ? ` ${c.dataset.label}: ${Number(c.raw).toFixed(2)}%` : null }}},
+    scales:{
+      x:{ ticks:{font:FONT_SM,maxRotation:35}, grid:{display:false} },
+      y:{ min:5.5, max:9.5, title:{display:true,text:'%',font:FONT_SM},
+          ticks:{font:FONT_SM,callback:v=>v+'%'}, grid:{color:GC} }
+    }
+  }
+});
+const GRP = ['g-w','g-m','g-f','g-y'];
+const subHdr = document.getElementById('subHdr');
+for(let i=0;i<4;i++){
+  ['Real','Prog.','Budget','ΔProg.','ΔBud.'].forEach((h,j)=>{
+    const th=document.createElement('th');
+    th.className='per ' + GRP[i] + (j===0 ? ' grp-sep' : '');
+    th.textContent=h; subHdr.appendChild(th);
+  });
+}
+
+const fNum = (v,dec=0) => typeof v==='number' ? v.toLocaleString('es-PE',{maximumFractionDigits:dec}) : v||'';
+const fPct = (v,inv=false) => {
+  if(v==='-'||v===null||v===undefined) return {txt:'-',cls:''};
+  if(typeof v==='string') return {txt:v,cls:''};
+  const n=Math.round(v*100); const txt=n+'%';
+  if(inv) return {txt, cls:n>100?'bad':'ok'};
+  return {txt, cls:n>=100?'ok':n>=90?'warn':'bad'};
+};
+function mkTd(val,isBold=false,cls=''){
+  const td=document.createElement('td');
+  td.className='num '+(cls||'');
+  if(isBold) td.style.fontWeight='700';
+  td.textContent=val;
+  return td;
+}
+function addDataRow(tr,data,humRow=false){
+  data.slice(2).forEach((p,gi)=>{
+    const [r,pr,b,dp,db]=p;
+    const pProg=fPct(dp,false);
+    const pBud =fPct(db,humRow);
+    const dec  = humRow ? 2 : (typeof r==='number'&&r>100 ? 0 : 1);
+    const g    = GRP[gi];
+    const sep  = gi===0 ? ' grp-sep' : '';
+    tr.appendChild(mkTd(fNum(r,dec),  false, g+sep));
+    tr.appendChild(mkTd(fNum(pr,dec), false, g));
+    tr.appendChild(mkTd(fNum(b,dec),  false, g));
+    tr.appendChild(mkTd(pProg.txt, false, g+' '+pProg.cls));
+    tr.appendChild(mkTd(pBud.txt,  false, g+' '+pBud.cls));
+  });
+}
+
+const TDATA = [
+  {cat:'CONCENTRADO CARGADO'},
+  {d:'Zn',u:'tms',rows:[
+    [332.1,361.2,284.0,0.92,1.17],[2058.0,2528.5,1988.0,0.814,1.035],[2058.0,2528.5,1988.0,0.814,1.035],
+    [529.9,722.4,568.0,0.734,0.933],[10357.9,10967.7,8804.1,0.944,1.176],[54504.1,61286.9,49552.2,0.889,1.1]]},
+  {d:'Pb',u:'tms',rows:[
+    [0,0,17.7,'-',0],[67.1,131.4,123.7,0.511,0.543],[67.1,131.4,123.7,0.511,0.543],
+    [0,0,35.3,'-',0],[763.2,788.1,547.8,0.968,1.393],[3968.8,4309.2,3210.5,0.921,1.236]]},
+  {cat:'CONCENTRADO DESCARGADO',hi:true},
+  {d:'Zn',u:'tms',hi:true,rows:[
+    [224,214.4,284.0,1.045,0.789],[2168.7,2328.1,1988.0,0.932,1.091],[2168.7,2328.1,1988.0,0.932,1.091],
+    [608,643.3,568.0,0.945,1.07],[10528,10139.3,8804.1,1.038,1.196],[55595.9,59924.9,49552.2,0.928,1.122]]},
+  {d:'Pb',u:'tms',hi:true,rows:[
+    [0,0,17.7,'-',0],[160.8,122.5,123.7,1.313,1.3],[160.8,122.5,123.7,1.313,1.3],
+    [0,0,35.3,'-',0],[756,735.2,547.8,1.028,1.38],[3931.7,4572.7,3210.5,0.86,1.225]]},
+  {cat:'CAMIONES CARGADOS'},
+  {d:'Zn',u:'unid.',rows:[
+    [10,11,9,0.909,1.111],[62,77,65.2,0.805,0.951],[62,77,65.2,0.805,0.951],
+    [16,22,18.6,0.727,0.859],[328,334,288.7,0.982,1.136],[1749,1933,1624.7,0.905,1.077]]},
+  {d:'Pb',u:'unid.',rows:[
+    [0,0,1,'-',0],[2,4,4.1,0.5,0.493],[2,4,4.1,0.5,0.493],
+    [0,0,1.2,'-',0],[24,24,18.0,1.0,1.336],[131,147,105.3,0.891,1.245]]},
+  {cat:'CAMIONES DESCARGADOS',hi:true},
+  {d:'Zn',u:'unid.',hi:true,rows:[
+    [7,7,9.3,1.0,0.752],[67,76,65.2,0.882,1.028],[67,76,65.2,0.882,1.028],
+    [19,21,18.6,0.905,1.02],[329,331,288.7,0.994,1.14],[1772,1953,1624.7,0.907,1.091]]},
+  {d:'Pb',u:'unid.',hi:true,rows:[
+    [0,0,1,'-',0],[5,4,4.1,1.25,1.233],[5,4,4.1,1.25,1.233],
+    [0,0,1.2,'-',0],[24,24,18.0,1.0,1.336],[129,145,105.3,0.89,1.226]]},
+  {cat:'STOCK'},
+  {d:'Zn',u:'dmt',rows:[
+    [886.6,429,714,2.067,1.242],[886.6,429,714,2.067,1.242],[886.6,429,714,2.067,1.242],
+    [886.6,429,714,2.067,1.242],[622.4,421,714,1.478,0.872],[886.6,429,714,2.067,1.242]]},
+  {d:'Pb',u:'dmt',rows:[
+    [123.4,150.2,51,0.822,2.419],[123.4,150.2,51,0.822,2.419],[123.4,150.2,51,0.822,2.419],
+    [123.4,150.2,51,0.822,2.419],[104.7,107.2,51,0.977,2.052],[123.4,150.2,51,0.822,2.419]]},
+  {cat:'VOLUMEN DESPACHADO POR CAMIÓN'},
+  {d:'Zn y Pb',u:'wmt',rows:[
+    [35.877,35.5,33.6,1.011,1.068],[35.746,35.5,33.6,1.007,1.064],[35.746,35.5,33.6,1.007,1.064],
+    [35.732,35.5,33.6,1.007,1.063],[35.868,35.5,33.6,1.01,1.067],[34.108,35.5,33.6,0.961,1.015]]},
+  {cat:'HUMEDAD'},
+  {d:'Zn',u:'%',hum:true,rows:[
+    [7.42,7.5,6.5,0.989,1.142],[7.163,7.5,6.5,0.955,1.102],[7.163,7.5,6.5,0.955,1.102],
+    [7.395,7.5,6.5,0.986,1.138],[7.493,7.5,6.5,0.999,1.153],[8.069,7.5,6.5,1.076,1.241]]},
+  {d:'Pb',u:'%',hum:true,rows:[
+    [0,7.5,6.5,0,0],[6.43,7.5,6.5,0.857,0.989],[6.43,7.5,6.5,0.857,0.989],
+    [0,7.5,6.5,0,0],[6.5,7.5,6.5,0.867,1.0],[6.802,7.5,6.5,0.907,1.047]]},
+];
+
+const tbody=document.getElementById('tblBody');
+TDATA.forEach(r=>{
+  const tr=document.createElement('tr');
+  if(r.cat){
+    tr.className='cat';
+    if(r.hi) tr.style.cssText='background:#c8e6c9;color:#111c14;font-weight:800';
+    tr.innerHTML=`<td colspan="22">${r.cat}</td>`;
+  } else {
+    if(r.hi) tr.className='desc';
+    const tdD=document.createElement('td'); tdD.className='L'; tdD.textContent=' '+r.d;
+    const tdU=document.createElement('td'); tdU.className='u'; tdU.textContent=r.u;
+    tr.appendChild(tdD); tr.appendChild(tdU);
+    addDataRow(tr, r.rows, r.hum||false);
+  }
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
